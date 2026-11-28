@@ -27,8 +27,20 @@ export class ApodError extends Error {
   }
 }
 
-/** Fetches the APOD entry for a date in `YYYY-MM-DD` format. */
-export async function fetchApod(date: string, signal?: AbortSignal): Promise<ApodResponse> {
+/**
+ * NASA's API currently answers every date with a generic "NASA Science" entry and the NASA logo
+ * instead of the real picture (it reads the old apod.nasa.gov pages, which now redirect).
+ * Treat that as "no picture" so the UI doesn't present the logo as the day's image.
+ */
+function isPlaceholder(entry: ApodResponse): boolean {
+  return entry.title === 'NASA Science' && entry.url.includes('nasa-logo');
+}
+
+/**
+ * Fetches the APOD entry for a date in `YYYY-MM-DD` format.
+ * Returns `null` when NASA sends its placeholder instead of a real entry.
+ */
+export async function fetchApod(date: string, signal?: AbortSignal): Promise<ApodResponse | null> {
   const params = new URLSearchParams({ date, api_key: apiKey, thumbs: 'true' });
   const response = await fetch(`${APOD_URL}?${params}`, { signal });
 
@@ -40,5 +52,6 @@ export async function fetchApod(date: string, signal?: AbortSignal): Promise<Apo
     throw new ApodError(message, response.status);
   }
 
-  return (await response.json()) as ApodResponse;
+  const entry = (await response.json()) as ApodResponse;
+  return isPlaceholder(entry) ? null : entry;
 }
