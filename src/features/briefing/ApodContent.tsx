@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Box, Button, Link, Stack, Typography } from '@mui/material';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import type { ApodResponse } from '../../api/apod';
+import BookmarkButton from '../bookmarks/BookmarkButton';
 
 /** Lines of the explanation shown before "Read more". */
 const COLLAPSED_LINES = 4;
@@ -19,16 +20,29 @@ const ApodContent = ({ picture }: ApodContentProps) => {
     <Stack spacing={2}>
       <ApodMedia picture={picture} />
 
-      <Box>
-        <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 600 }}>
-          {picture.title}
-        </Typography>
-        {copyright && (
-          <Typography variant="body2" color="text.secondary">
-            © {copyright}
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
+        <Box sx={{ flexGrow: 1 }}>
+          <Typography variant="subtitle1" component="h3" sx={{ fontWeight: 600 }}>
+            {picture.title}
           </Typography>
-        )}
-      </Box>
+          {copyright && (
+            <Typography variant="body2" color="text.secondary">
+              © {copyright}
+            </Typography>
+          )}
+        </Box>
+        <BookmarkButton
+          bookmark={{
+            id: `apod:${picture.date}`,
+            kind: 'apod',
+            date: picture.date,
+            title: picture.title,
+            description: picture.explanation,
+            url: picture.hdurl ?? picture.url,
+            imageUrl: picture.media_type === 'image' ? picture.url : picture.thumbnail_url,
+          }}
+        />
+      </Stack>
 
       <Box>
         <Typography
