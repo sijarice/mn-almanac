@@ -1,6 +1,8 @@
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import NavigationIcon from '@mui/icons-material/Navigation';
-import { DEFAULT_LOCATION, type DailyWeather } from '../../api/weather';
+import PlaceIcon from '@mui/icons-material/Place';
+import type { DailyWeather } from '../../api/weather';
+import type { UserLocation } from '../../hooks/useUserLocation';
 import { todayIso } from '../../utils/date';
 import { describeWeatherCode, toCompass } from './weatherCodes';
 
@@ -11,9 +13,10 @@ function formatValue(value: number | null, unit: string, digits = 0): string {
 
 interface WeatherContentProps {
   day: DailyWeather;
+  location: UserLocation;
 }
 
-const WeatherContent = ({ day }: WeatherContentProps) => {
+const WeatherContent = ({ day, location }: WeatherContentProps) => {
   const { label, Icon } = describeWeatherCode(day.weatherCode);
   const isForecast = day.date > todayIso();
 
@@ -42,9 +45,17 @@ const WeatherContent = ({ day }: WeatherContentProps) => {
             </Typography>
           </Typography>
           <Typography>{label}</Typography>
-          <Typography variant="body2" color="text.secondary">
-            {DEFAULT_LOCATION.name}
-          </Typography>
+          <Stack
+            direction="row"
+            spacing={0.5}
+            sx={{ alignItems: 'center', color: 'text.secondary' }}
+          >
+            <PlaceIcon sx={{ fontSize: 16 }} aria-hidden />
+            <Typography variant="body2">
+              {location.name}
+              {location.isDefault && ' (default, location access is off)'}
+            </Typography>
+          </Stack>
         </Box>
         {isForecast && <Chip label="Forecast" size="small" color="primary" variant="outlined" />}
       </Stack>
