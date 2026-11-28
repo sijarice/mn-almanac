@@ -1,4 +1,5 @@
 import { daysBetween } from '../utils/date';
+import type { Coordinates } from '../utils/geolocation';
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
@@ -29,14 +30,13 @@ const DAILY_FIELDS = [
 
 type DailyField = (typeof DAILY_FIELDS)[number];
 
-export interface WeatherLocation {
+export interface WeatherLocation extends Coordinates {
   name: string;
-  latitude: number;
-  longitude: number;
 }
 
+/** Used when the browser can't or won't share the user's position. */
 export const DEFAULT_LOCATION: WeatherLocation = {
-  name: 'Sarajevo International Airport',
+  name: 'Sarajevo, Bosnia and Herzegovina',
   latitude: 43.8261,
   longitude: 18.3368,
 };
@@ -96,14 +96,14 @@ export function isWeatherAvailable(date: string, today: string): boolean {
 export async function fetchWeather(
   date: string,
   today: string,
-  location: WeatherLocation = DEFAULT_LOCATION,
+  coordinates: Coordinates = DEFAULT_LOCATION,
   signal?: AbortSignal,
 ): Promise<DailyWeather | null> {
   if (!isWeatherAvailable(date, today)) return null;
 
   const params = new URLSearchParams({
-    latitude: String(location.latitude),
-    longitude: String(location.longitude),
+    latitude: String(coordinates.latitude),
+    longitude: String(coordinates.longitude),
     start_date: date,
     end_date: date,
     daily: DAILY_FIELDS.join(','),
