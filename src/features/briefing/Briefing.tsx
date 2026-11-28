@@ -4,6 +4,7 @@ import { useOnThisDay } from '../../hooks/useOnThisDay';
 import { useWeather } from '../../hooks/useWeather';
 import OnThisDayContent from './OnThisDayContent';
 import SectionCard from './SectionCard';
+import WeatherContent from './WeatherContent';
 
 interface BriefingProps {
   date: string;
@@ -17,7 +18,7 @@ const Briefing = ({ date }: BriefingProps) => {
   return (
     <Stack spacing={2}>
       <SectionCard title="Weather" query={weather}>
-        {(day) => `${day.temperatureMin ?? '?'}°C – ${day.temperatureMax ?? '?'}°C`}
+        {(day) => <WeatherContent day={day} />}
       </SectionCard>
       <SectionCard title="Astronomy Picture of the Day" query={apod}>
         {(picture) => picture.title}
