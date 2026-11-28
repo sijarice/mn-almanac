@@ -2,6 +2,7 @@ import { Stack } from '@mui/material';
 import { useApod } from '../../hooks/useApod';
 import { useOnThisDay } from '../../hooks/useOnThisDay';
 import { useWeather } from '../../hooks/useWeather';
+import OnThisDayContent from './OnThisDayContent';
 import SectionCard from './SectionCard';
 
 interface BriefingProps {
@@ -22,7 +23,7 @@ const Briefing = ({ date }: BriefingProps) => {
         {(picture) => picture.title}
       </SectionCard>
       <SectionCard title="On this day" query={onThisDay}>
-        {(feed) => feed.births[0]?.text}
+        {(feed) => <OnThisDayContent feed={feed} />}
       </SectionCard>
     </Stack>
   );
