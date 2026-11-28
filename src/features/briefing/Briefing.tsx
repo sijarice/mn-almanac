@@ -3,6 +3,7 @@ import { useApod } from '../../hooks/useApod';
 import { useOnThisDay } from '../../hooks/useOnThisDay';
 import { useUserLocation } from '../../hooks/useUserLocation';
 import { useWeather } from '../../hooks/useWeather';
+import ApodContent from './ApodContent';
 import OnThisDayContent from './OnThisDayContent';
 import SectionCard from './SectionCard';
 import WeatherContent from './WeatherContent';
@@ -22,8 +23,12 @@ const Briefing = ({ date }: BriefingProps) => {
       <SectionCard title="Weather" query={weather}>
         {(day) => <WeatherContent day={day} location={location} />}
       </SectionCard>
-      <SectionCard title="Astronomy Picture of the Day" query={apod}>
-        {(picture) => picture.title}
+      <SectionCard
+        title="Astronomy Picture of the Day"
+        query={apod}
+        emptyMessage="No astronomy picture available for this date."
+      >
+        {(picture) => <ApodContent picture={picture} />}
       </SectionCard>
       <SectionCard title="On this day" query={onThisDay}>
         {(feed) => <OnThisDayContent feed={feed} />}
