@@ -4,14 +4,14 @@
 FROM docker.io/library/node:22-alpine AS build
 WORKDIR /app
 
-# Install dependencies first, in their own layey, so they're cached until package.json changes
+# Install dependencies first, in their own layer, so they're cached until package.json changes
 COPY package.json package-lock.json ./
 RUN npm ci
 
 # Copy the rest of the source code and build the static site
 COPY . .
 
-# Vite reads VITE_* variables at BUILD time and breaks them into the JS bundle
+# Vite reads VITE_* variables at BUILD time and bakes them into the JS bundle
 ARG VITE_NASA_API_KEY=""
 ENV VITE_NASA_API_KEY=$VITE_NASA_API_KEY
 RUN npm run build
