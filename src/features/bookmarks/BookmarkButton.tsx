@@ -8,7 +8,6 @@ interface BookmarkButtonProps {
   bookmark: Omit<Bookmark, 'savedAt'>;
 }
 
-/** Saves or removes `bookmark`. Works anywhere: the caller decides what the bookmark contains. */
 const BookmarkButton = ({ bookmark }: BookmarkButtonProps) => {
   const { isBookmarked, toggle } = useBookmarks();
   const saved = isBookmarked(bookmark.id);

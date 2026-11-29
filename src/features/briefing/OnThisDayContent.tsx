@@ -34,7 +34,6 @@ const CATEGORY_KIND: Record<Category, BookmarkKind> = {
 
 interface OnThisDayContentProps {
   feed: OnThisDayResponse;
-  /** The briefing date (`YYYY-MM-DD`), stored with bookmarks so they can link back to it. */
   date: string;
 }
 
@@ -89,7 +88,6 @@ const OnThisDayRow = ({ item, kind, date }: OnThisDayRowProps) => {
   );
 };
 
-/** Events, births and deaths in tabs, newest first, with the first few shown until expanded. */
 const OnThisDayContent = ({ feed, date }: OnThisDayContentProps) => {
   const [category, setCategory] = useState<Category>('events');
   const [showAll, setShowAll] = useState(false);

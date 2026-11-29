@@ -6,7 +6,6 @@ const STORAGE_KEY = 'mn-almanac:bookmarks:v1';
 function readBookmarks(): Bookmark[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-    // Only this app writes this key, so an array is trusted to hold bookmarks.
     return Array.isArray(parsed) ? (parsed as Bookmark[]) : [];
   } catch {
     return [];
@@ -34,7 +33,6 @@ export function useBookmarks() {
 
   const isBookmarked = (id: string) => list.some((bookmark) => bookmark.id === id);
 
-  /** Saves `item` (newest first), or removes it if it's already saved. */
   const toggle = (item: Omit<Bookmark, 'savedAt'>) =>
     setBookmarks(
       bookmarks.some((bookmark) => bookmark.id === item.id)
