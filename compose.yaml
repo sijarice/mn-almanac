@@ -1,0 +1,11 @@
+services:
+  web:
+    build:
+    context: .
+    args:
+    # Read from your shell or a local .env file; empty means the app uses NASA's DEMO_KEY
+    VITE_NASA_API_KEY: ${VITE_NASA_API_KEY:-}
+    image: mn-almanac:latest
+    ports:
+      - '8080:80'
+    restart: unless-stopped
