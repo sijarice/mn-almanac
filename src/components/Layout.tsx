@@ -35,7 +35,7 @@ const Layout = () => {
         </Toolbar>
       </AppBar>
 
-      <Container component="main" maxWidth="md" sx={{ py: 3 }}>
+      <Container component="main" maxWidth="md" sx={{ py: { xs: 2, sm: 3 } }}>
         <Outlet />
       </Container>
     </Box>
