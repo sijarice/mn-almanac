@@ -2,15 +2,18 @@ import { daysBetween } from '../utils/date';
 import type { Coordinates } from '../utils/geolocation';
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
-
-// TODO
-/** For every weather code find appropriate image and put it as background for forecast cards */
+/** Historical reanalysis data, same parameters and response shape as the forecast API. */
+const ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive';
+/** The archive rejects anything earlier with a 400. */
+const ARCHIVE_FIRST_DATE = '1940-01-01';
 
 /**
- * Documented limits: `past_days` up to 92 and `forecast_days` up to 16 (today + 15).
- * Days near either edge may still come back all null; `fetchWeather` treats that as no data.
+ * The forecast API reaches 92 days back, but its oldest days come back partly null, while the
+ * archive is complete except for the last few days (it lags behind today). So: forecast API for
+ * the last week and the future, archive for everything older.
  */
-const FORECAST_MAX_DAYS_BACK = 92;
+
+const FORECAST_MAX_DAYS_BACK = 7;
 /** The API's `forecast_days` max is 16, counting today, so the last forecast day is today + 15. */
 export const FORECAST_MAX_DAYS_AHEAD = 15;
 
@@ -83,15 +86,21 @@ export class WeatherError extends Error {
   }
 }
 
-/** Whether the forecast API covers `date`, relative to `today` (both `YYYY-MM-DD`). */
-export function isWeatherAvailable(date: string, today: string): boolean {
+/**
+ * Which API covers `date`, relative to `today` (both `YYYY-MM-DD`), or `null` if neither does.
+ * The forecast API is preferred for recent days: the archive lags a few days behind today.
+ */
+function weatherUrlFor(date: string, today: string): string | null {
   const offset = daysBetween(today, date);
-  return offset >= -FORECAST_MAX_DAYS_BACK && offset <= FORECAST_MAX_DAYS_AHEAD;
+  if (offset > FORECAST_MAX_DAYS_AHEAD) return null;
+  if (offset >= -FORECAST_MAX_DAYS_BACK) return FORECAST_URL;
+  return date >= ARCHIVE_FIRST_DATE ? ARCHIVE_URL : null;
 }
 
 /**
  * Fetches the daily weather for `date` at `location`.
- * Returns `null` when the date is outside the forecast API's range or the API has no values for it.
+ * Recent and upcoming days come from the forecast API, older days (back to 1940) from the archive.
+ * Returns `null` when neither API covers the date or the API has no values for it.
  */
 export async function fetchWeather(
   date: string,
@@ -99,7 +108,8 @@ export async function fetchWeather(
   coordinates: Coordinates = DEFAULT_LOCATION,
   signal?: AbortSignal,
 ): Promise<DailyWeather | null> {
-  if (!isWeatherAvailable(date, today)) return null;
+  const url = weatherUrlFor(date, today);
+  if (!url) return null;
 
   const params = new URLSearchParams({
     latitude: String(coordinates.latitude),
@@ -109,7 +119,7 @@ export async function fetchWeather(
     daily: DAILY_FIELDS.join(','),
     timezone: 'auto',
   });
-  const response = await fetch(`${FORECAST_URL}?${params}`, { signal });
+  const response = await fetch(`${url}?${params}`, { signal });
 
   if (!response.ok) {
     throw new WeatherError(`Failed to load weather (${response.status}).`, response.status);
