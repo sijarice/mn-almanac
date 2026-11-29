@@ -31,7 +31,7 @@ const Briefing = ({ date }: BriefingProps) => {
         {(picture) => <ApodContent picture={picture} />}
       </SectionCard>
       <SectionCard title="On this day" query={onThisDay}>
-        {(feed) => <OnThisDayContent feed={feed} />}
+        {(feed) => <OnThisDayContent feed={feed} date={date} />}
       </SectionCard>
     </Stack>
   );

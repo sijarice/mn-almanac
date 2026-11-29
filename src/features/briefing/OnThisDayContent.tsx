@@ -12,6 +12,8 @@ import {
   Tabs,
 } from '@mui/material';
 import type { OnThisDayItem, OnThisDayResponse } from '../../api/onThisDay';
+import BookmarkButton from '../bookmarks/BookmarkButton';
+import type { BookmarkKind } from '../bookmarks/types';
 
 const INITIAL_COUNT = 10;
 
@@ -23,16 +25,48 @@ const CATEGORIES: { value: Category; label: string }[] = [
   { value: 'deaths', label: 'Deaths' },
 ];
 
+/** Tab name (plural, from the API) to bookmark kind (singular). */
+const CATEGORY_KIND: Record<Category, BookmarkKind> = {
+  events: 'event',
+  births: 'birth',
+  deaths: 'death',
+};
+
 interface OnThisDayContentProps {
   feed: OnThisDayResponse;
+  date: string;
 }
 
-const OnThisDayRow = ({ item }: { item: OnThisDayItem }) => {
+interface OnThisDayRowProps {
+  item: OnThisDayItem;
+  kind: BookmarkKind;
+  date: string;
+}
+
+const OnThisDayRow = ({ item, kind, date }: OnThisDayRowProps) => {
   const page = item.pages.at(0);
   const href = page?.content_urls?.desktop.page;
 
   return (
-    <ListItem disableGutters alignItems="flex-start">
+    <ListItem
+      disableGutters
+      alignItems="flex-start"
+      secondaryAction={
+        <BookmarkButton
+          bookmark={{
+            // Wikipedia items have no id; year + text is unique and the same on every load.
+            id: `${kind}:${item.year}:${item.text}`,
+            kind,
+            date,
+            year: item.year,
+            title: item.text,
+            description: page?.description,
+            url: href,
+            imageUrl: page?.thumbnail?.source,
+          }}
+        />
+      }
+    >
       <ListItemAvatar>
         <Avatar src={page?.thumbnail?.source} alt="" sx={{ fontSize: '0.75rem' }}>
           {item.year}
@@ -54,8 +88,7 @@ const OnThisDayRow = ({ item }: { item: OnThisDayItem }) => {
   );
 };
 
-/** Events, births and deaths in tabs, newest first, with the first few shown until expanded. */
-const OnThisDayContent = ({ feed }: OnThisDayContentProps) => {
+const OnThisDayContent = ({ feed, date }: OnThisDayContentProps) => {
   const [category, setCategory] = useState<Category>('events');
   const [showAll, setShowAll] = useState(false);
 
@@ -82,7 +115,12 @@ const OnThisDayContent = ({ feed }: OnThisDayContentProps) => {
 
       <List>
         {visible.map((item, index) => (
-          <OnThisDayRow key={`${item.year}-${index}`} item={item} />
+          <OnThisDayRow
+            key={`${item.year}-${index}`}
+            item={item}
+            kind={CATEGORY_KIND[category]}
+            date={date}
+          />
         ))}
       </List>
 
